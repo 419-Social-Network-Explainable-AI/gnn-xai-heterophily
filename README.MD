@@ -104,122 +104,123 @@ Beklenen çıktı: `83 OK, 0 FAIL`
 Not: Bu test yalnızca `graphxai/` paketini kapsar. `formal/` ve `test_scripts/` altındaki betikler taranmaz.
 
 ## Test 3: Smoke Test, kod çalışıyor mu?
-    ```bash
-    python - <<'EOF'
-    import json, platform, random, time, traceback
-    import numpy as np
-    import torch
+```bash
+python - <<'EOF'
+import json, platform, random, time, traceback
+import numpy as np
+import torch
 
-    SEED = 912
-    random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-
-
-    def step_import(ctx):
-        from graphxai.datasets.shape_graph import ShapeGGen
-        from graphxai.gnn_models.node_classification.testing import GIN_3layer_basic
-        from graphxai.explainers import RandomExplainer, GNNExplainer
-        ctx.update(ShapeGGen=ShapeGGen, GIN=GIN_3layer_basic,
-                Random=RandomExplainer, GNNEx=GNNExplainer)
+SEED = 912
+random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-    def step_make_graph(ctx):
-        bah = ctx["ShapeGGen"](model_layers=3, shape="house", num_subgraphs=10, seed=SEED)
-        data = bah.get_graph(use_fixed_split=True)
-        n = data.x.shape[0]
-        assert data.y.shape[0] == n, "x ve y dugum sayilari farkli"
-        assert data.edge_index.shape[0] == 2, "edge_index sekli [2, m] degil"
-        assert data.train_mask.sum() > 0 and data.test_mask.sum() > 0, "bos train/test maskesi"
-        assert data.y.unique().numel() >= 2, "tek sinif var"
-        assert len(bah.explanations) == n, "ground-truth aciklama sayisi dugum sayisina esit degil"
-        ctx["bah"], ctx["data"] = bah, data
-        ctx["info"]["graph"] = {
-            "nodes": n, "edges": int(data.edge_index.shape[1]), "features": int(data.x.shape[1]),
-            "class_counts": {int(c): int((data.y == c).sum()) for c in data.y.unique()},
-            "train": int(data.train_mask.sum()), "test": int(data.test_mask.sum()),
-        }
+def step_import(ctx):
+    from graphxai.datasets.shape_graph import ShapeGGen
+    from graphxai.gnn_models.node_classification.testing import GIN_3layer_basic
+    from graphxai.explainers import RandomExplainer, GNNExplainer
+    ctx.update(ShapeGGen=ShapeGGen, GIN=GIN_3layer_basic,
+            Random=RandomExplainer, GNNEx=GNNExplainer)
 
 
-    def step_train_model(ctx):
-        data = ctx["data"]
-        x, ei, y = data.x.to(device), data.edge_index.to(device), data.y.to(device)
-        tr, te = data.train_mask.to(device), data.test_mask.to(device)
-        model = ctx["GIN"](16, input_feat=x.shape[1], classes=int(y.unique().numel())).to(device)
-        opt = torch.optim.Adam(model.parameters(), lr=1e-2)
-        loss_fn = torch.nn.CrossEntropyLoss()
-        model.train()
-        for _ in range(200):
-            opt.zero_grad()
-            loss = loss_fn(model(x, ei)[tr], y[tr])
-            loss.backward()
-            opt.step()
-        model.eval()
-        with torch.no_grad():
-            pred = model(x, ei).argmax(dim=1)
-        acc = (pred[te] == y[te]).float().mean().item()
-        majority = max(float((y[te] == c).float().mean()) for c in y.unique())
-        assert 0.0 <= acc <= 1.0, "dogruluk 0-1 araligi disinda"
-        ctx.update(model=model, pred=pred, x=x, ei=ei, y=y, te=te)
-        ctx["info"]["model"] = {"test_acc": round(acc, 3), "majority_baseline": round(majority, 3)}
+def step_make_graph(ctx):
+    bah = ctx["ShapeGGen"](model_layers=3, shape="house", num_subgraphs=10, seed=SEED)
+    data = bah.get_graph(use_fixed_split=True)
+    n = data.x.shape[0]
+    assert data.y.shape[0] == n, "x ve y dugum sayilari farkli"
+    assert data.edge_index.shape[0] == 2, "edge_index sekli [2, m] degil"
+    assert data.train_mask.sum() > 0 and data.test_mask.sum() > 0, "bos train/test maskesi"
+    assert data.y.unique().numel() >= 2, "tek sinif var"
+    assert len(bah.explanations) == n, "ground-truth aciklama sayisi dugum sayisina esit degil"
+    ctx["bah"], ctx["data"] = bah, data
+    ctx["info"]["graph"] = {
+        "nodes": n, "edges": int(data.edge_index.shape[1]), "features": int(data.x.shape[1]),
+        "class_counts": {int(c): int((data.y == c).sum()) for c in data.y.unique()},
+        "train": int(data.train_mask.sum()), "test": int(data.test_mask.sum()),
+    }
 
 
-    def _check_exp(exp):
-        assert isinstance(exp.node_imp, torch.Tensor), "node_imp tensor degil"
-        assert isinstance(exp.edge_imp, torch.Tensor), "edge_imp tensor degil"
-        return {"node_imp": list(exp.node_imp.shape), "edge_imp": list(exp.edge_imp.shape),
-                "feature_imp": None if exp.feature_imp is None else list(exp.feature_imp.shape)}
+def step_train_model(ctx):
+    data = ctx["data"]
+    x, ei, y = data.x.to(device), data.edge_index.to(device), data.y.to(device)
+    tr, te = data.train_mask.to(device), data.test_mask.to(device)
+    model = ctx["GIN"](16, input_feat=x.shape[1], classes=int(y.unique().numel())).to(device)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-2)
+    loss_fn = torch.nn.CrossEntropyLoss()
+    model.train()
+    for _ in range(200):
+        opt.zero_grad()
+        loss = loss_fn(model(x, ei)[tr], y[tr])
+        loss.backward()
+        opt.step()
+    model.eval()
+    with torch.no_grad():
+        pred = model(x, ei).argmax(dim=1)
+    acc = (pred[te] == y[te]).float().mean().item()
+    majority = max(float((y[te] == c).float().mean()) for c in y.unique())
+    assert 0.0 <= acc <= 1.0, "dogruluk 0-1 araligi disinda"
+    ctx.update(model=model, pred=pred, x=x, ei=ei, y=y, te=te)
+    ctx["info"]["model"] = {"test_acc": round(acc, 3), "majority_baseline": round(majority, 3)}
 
 
-    def step_explain_random(ctx):
-        cand = (ctx["te"] & (ctx["pred"] == ctx["y"])).nonzero(as_tuple=True)[0]
-        assert len(cand) > 0, "test kumesinde dogru siniflanan dugum yok"
-        ctx["node_idx"] = int(cand[0])
-        exp = ctx["Random"](ctx["model"]).get_explanation_node(
-            node_idx=ctx["node_idx"], x=ctx["x"], edge_index=ctx["ei"])
-        ctx["info"]["random"] = _check_exp(exp)
+def _check_exp(exp):
+    assert isinstance(exp.node_imp, torch.Tensor), "node_imp tensor degil"
+    assert isinstance(exp.edge_imp, torch.Tensor), "edge_imp tensor degil"
+    return {"node_imp": list(exp.node_imp.shape), "edge_imp": list(exp.edge_imp.shape),
+            "feature_imp": None if exp.feature_imp is None else list(exp.feature_imp.shape)}
 
 
-    def step_explain_gnnexplainer(ctx):
-        exp = ctx["GNNEx"](ctx["model"]).get_explanation_node(
-            node_idx=ctx["node_idx"], x=ctx["x"], edge_index=ctx["ei"])
-        ctx["info"]["gnnexplainer"] = _check_exp(exp)
+def step_explain_random(ctx):
+    cand = (ctx["te"] & (ctx["pred"] == ctx["y"])).nonzero(as_tuple=True)[0]
+    assert len(cand) > 0, "test kumesinde dogru siniflanan dugum yok"
+    ctx["node_idx"] = int(cand[0])
+    exp = ctx["Random"](ctx["model"]).get_explanation_node(
+        node_idx=ctx["node_idx"], x=ctx["x"], edge_index=ctx["ei"])
+    ctx["info"]["random"] = _check_exp(exp)
 
 
-    STEPS = [("import", step_import), ("make_graph", step_make_graph),
-            ("train_model", step_train_model), ("explain_random", step_explain_random),
-            ("explain_gnnexplainer", step_explain_gnnexplainer)]
+def step_explain_gnnexplainer(ctx):
+    exp = ctx["GNNEx"](ctx["model"]).get_explanation_node(
+        node_idx=ctx["node_idx"], x=ctx["x"], edge_index=ctx["ei"])
+    ctx["info"]["gnnexplainer"] = _check_exp(exp)
 
-    import torch_geometric
-    report = {"stack": {"python": platform.python_version(), "torch": torch.__version__,
-                        "torch_geometric": torch_geometric.__version__, "device": device},
-            "steps": []}
-    ctx = {"info": {}}
-    ok = True
-    for name, fn in STEPS:
-        t0 = time.time()
-        try:
-            fn(ctx); status, detail = "PASS", ""
-        except Exception:
-            status, detail = "FAIL", traceback.format_exc()
-        report["steps"].append({"step": name, "status": status,
-                                "seconds": round(time.time() - t0, 2), "detail": detail})
-        print(f"[{status}] {name}")
-        if status == "FAIL":
-            print(detail); ok = False
-            break
-    report["info"] = ctx["info"]
-    print(json.dumps(report, indent=2))
-    print("SMOKE TEST:", "PASS" if ok else "FAIL")
-    EOF
+
+STEPS = [("import", step_import), ("make_graph", step_make_graph),
+        ("train_model", step_train_model), ("explain_random", step_explain_random),
+        ("explain_gnnexplainer", step_explain_gnnexplainer)]
+
+import torch_geometric
+report = {"stack": {"python": platform.python_version(), "torch": torch.__version__,
+                    "torch_geometric": torch_geometric.__version__, "device": device},
+        "steps": []}
+ctx = {"info": {}}
+ok = True
+for name, fn in STEPS:
+    t0 = time.time()
+    try:
+        fn(ctx); status, detail = "PASS", ""
+    except Exception:
+        status, detail = "FAIL", traceback.format_exc()
+    report["steps"].append({"step": name, "status": status,
+                            "seconds": round(time.time() - t0, 2), "detail": detail})
+    print(f"[{status}] {name}")
+    if status == "FAIL":
+        print(detail); ok = False
+        break
+report["info"] = ctx["info"]
+print(json.dumps(report, indent=2))
+print("SMOKE TEST:", "PASS" if ok else "FAIL")
+EOF
 ```
 Beklenen: beş satır [PASS], sonra bir JSON raporu (yığın sürümleri, graf boyutları, test doğruluğu, açıklama şekilleri), en sonda SMOKE TEST: PASS
+
 PS: Henüz bu betiğin ne işe yaradığını tam anlamış değilim. Sizlerle erken paylaşmak adına ilerleyen sürece bırakıyorum. 
 
 ## Notlar
 
 - **Lock dosyasını elle düzenleme.** `requirements/legacy.in.txt`'yi düzenleyip yeniden üret:
 
-  ```bash
+```bash
   uv pip compile requirements/legacy.in.txt --python-version 3.8 --python-platform linux --find-links https://data.pyg.org/whl/torch-1.10.0+cpu.html --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -o requirements/legacy.lock.txt
-  ```
+```
 - Bulunan kırılmalar ve kanıtları: [docs/BREAKS.md](docs/BREAKS.md)
