@@ -143,3 +143,25 @@ pillow<10
 **Kanıt:** B8'deki betik.
 
 **Karar:** tensorboardX zaten kullanılmadığı için çıkarıldı.
+
+### B10: Hazır ShapeGGen dosyaları güncel `GraphXAI\data\ShapeGraph` yüklenmiyor (HarvardDataverse'den indirilenler dahil.)
+**Kök neden** .pickle dosyaları kaydedildikten sonra, kaydedilen class'ın ismi ShapeGraph'tan ShapeGGen olarak değiştirilmiş. Bu sebeple torch içerisindeki loader ile okuyamıyor.
+
+**Kanıt** `git log -S "class ShapeGraph"` → `09a57d09` adı değiştiren commit. Bkz: `scripts\b10_diagnose.py` ve `scripts\b10_load_test.py`
+
+**Karar** Yüklemeden önce alias: `sg.ShapeGraph = sg.ShapeGGen`.
+
+**Ayrıca** SG_small'da explanations None, sebebi bilinmiyor.
+
+### B11: ShapeGGen'in sabit split'inde train, valid ve test çakışıyor (label leakage)
+**Kök neden** `ShapeGGen.__init__` split'leri üç bağımsız `random.sample` çağrısıyla üretiyor. Train'e düşen node'lar test ve valid örneklemesinden çıkarılmıyor.
+
+**Kanıt** `check_split.py`, SG-Base ve SG-Heterophilic (13.150 node, ikisinde mask'ler birebir aynı):
+
+**Karar** Henüz bir karar verilmedi.
+
+### Henüz çözülmemiş (ufak) hatalar
+
+**I1** PyTorch 2.6'da torch.load'ın default'unu weights_only=True yaptı. bu da `GraphXAI\graphxai\datasets\load_synthetic.py` classında `torch_load`'un SG graflarını kabul etmemesi demek. torch 2.6 kullanıldığı için bizim repoda sorun yok ancak ileri sürümlerde ` weights_only=False` yapılmalı.
+
+**I2** 

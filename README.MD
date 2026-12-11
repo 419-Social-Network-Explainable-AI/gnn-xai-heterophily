@@ -1,7 +1,7 @@
 # GNN Explainer Faithfulness under Heterophily
 
 
-Bu depo şu an **Step 1.1 (ortam)** aşamasında: makalenin eski yığınını Docker içinde çalıştırır.
+Bu depo şu an **Step 1.2 (ortam)** aşamasında: makalenin hazır ShapeGGen grafları analiz edildi (1.2). Bulgular: [docs/step-1.2.md](docs/step-1.2.md)
 
 ## Gereksinimler
 
@@ -215,6 +215,44 @@ EOF
 Beklenen: beş satır [PASS], sonra bir JSON raporu (yığın sürümleri, graf boyutları, test doğruluğu, açıklama şekilleri), en sonda SMOKE TEST: PASS
 
 PS: Henüz bu betiğin ne işe yaradığını tam anlamış değilim. Sizlerle erken paylaşmak adına ilerleyen sürece bırakıyorum. 
+
+## Veri: hazır ShapeGGen grafları (Step 1.2)
+
+Makalenin kullandığı grafları Harvard Dataverse'den indir: https://doi.org/10.7910/DVN/KULOS8
+
+`SG-Base.pt` ve `SG-Heterophilic.pt` dosyalarını şuraya koy:
+
+```
+GraphXAI/data/ShapeGraph/SG-Base.pt
+GraphXAI/data/ShapeGraph/SG-Heterophilic.pt
+```
+
+Veri dosyaları git'e girmez (`.gitignore`).
+
+## Step 1.2 script'lerini çalıştırmak
+
+Artık sadece GraphXAI klasörünü değil; çalıştırmak için scriptleri, bu scriptlerin erişebilmesi için GraphXAI içerisindeki data klasörünü ve oluşturulan tablo ve grafikleri içine kaydedebilmesi için de /docs klasörünü de konteynıra bağlıyoruz. Güncellenen docker komutu için PowerShell (proje kökünden):
+
+```powershell
+docker run --rm -it -v ${PWD}/GraphXAI:/app -v ${PWD}/GraphXAI/data:/data -v ${PWD}/scripts:/scripts -v ${PWD}/docs:/docs -e PYTHONPATH=/app gnnxai:legacy
+```
+
+Konteynerin içinde:
+
+```bash
+cd /scripts
+python check_split.py
+python check_sg.py
+python homophily.py
+python feature_homophily.py
+```
+
+Script'ler pickle'ları yüklemek için `sg_load.py`'yi kullanır (B10).
+
+Verilerin bulunduğu klasöre konteynır içinde erişmek için:
+```bash
+cd /data
+```
 
 ## Notlar
 
