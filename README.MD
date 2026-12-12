@@ -243,7 +243,7 @@ Konteynerin içinde:
 cd /scripts
 python check_split.py
 python check_sg.py
-python homophily.py
+python label_homophily.py
 python feature_homophily.py
 ```
 
