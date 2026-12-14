@@ -262,3 +262,20 @@ cd /data
   uv pip compile requirements/legacy.in.txt --python-version 3.8 --python-platform linux --find-links https://data.pyg.org/whl/torch-1.10.0+cpu.html --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -o requirements/legacy.lock.txt
 ```
 - Bulunan kırılmalar ve kanıtları: [docs/BREAKS.md](docs/BREAKS.md)
+
+## Step 1.3 eğitimini çalıştırmak
+
+Step 1.2 komutuna `/configs` ve `/results` bağlamaları eklenir (PowerShell, proje kökünden):
+
+```powershell
+docker run --rm -it -v ${PWD}/GraphXAI:/app -v ${PWD}/GraphXAI/data:/data -v ${PWD}/scripts:/scripts -v ${PWD}/configs:/configs -v ${PWD}/results:/results -v ${PWD}/docs:/docs -e PYTHONPATH=/app gnnxai:legacy
+```
+
+Konteynerin içinde:
+
+```bash
+cd /scripts
+python train_sg.py --model gin     # makale ayarları: configs/train_sg_paper.json
+```
+
+Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır. Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.

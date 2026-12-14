@@ -1,0 +1,50 @@
+{
+  "model": "gin",
+  "data": "SG-Base.pt",
+  "seed": 123123,
+  "config": {
+    "class": "GIN_3layer_basic",
+    "input_feat": 11,
+    "hidden": 16,
+    "classes": 2,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "epochs": 1000,
+    "status": "paper_explicit"
+  },
+  "split_sizes": {
+    "train": 9205,
+    "valid": 657,
+    "test": 3287
+  },
+  "train_seconds": 41.05975613700002,
+  "seconds_per_epoch": 0.041059756137000025,
+  "best_val_epoch": 555,
+  "best_val_f1": 0.8629550321199144,
+  "test_at_best_val_checkpoint": {
+    "test_acc": 0.8113781563735929,
+    "test_f1": 0.8674080410607358,
+    "test_auroc": 0.8797149230760168,
+    "test_auprc": 0.9361495792839145,
+    "n_test": 3287,
+    "n_test_not_in_train": 973,
+    "test_acc_not_in_train": 0.8067831449126414
+  },
+  "test_at_last_epoch": {
+    "test_acc": 0.8235473075752966,
+    "test_f1": 0.8726953467954346,
+    "test_auroc": 0.8884246718855318,
+    "test_auprc": 0.941277594100315,
+    "n_test": 3287,
+    "n_test_not_in_train": 973,
+    "test_acc_not_in_train": 0.8232271325796505
+  },
+  "env": {
+    "python": "3.8.20",
+    "torch": "1.10.2+cpu",
+    "torch_threads": 10,
+    "cpu_count": 20,
+    "machine": "x86_64"
+  }
+}
