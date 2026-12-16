@@ -156,8 +156,14 @@ pillow<10
 ### B11: ShapeGGen'in sabit split'inde train, valid ve test çakışıyor (label leakage)
 **Kök neden** `ShapeGGen.__init__` split'leri üç bağımsız `random.sample` çağrısıyla üretiyor. Train'e düşen node'lar test ve valid örneklemesinden çıkarılmıyor.
 
-**Kanıt** `check_split.py`, SG-Base ve SG-Heterophilic (13.150 node, ikisinde mask'ler birebir aynı):
-`random.seed(1234)` ile orijinal `random.sample` sırası (`train` 0.70, `test` 0.25, `valid` 0.05) yeniden çalıştırıldığında `.pt` maskeleri birebir eşleşti:
+**Kanıt** `check_split.py` çıktısı. SG-Base ve SG-Heterophilic'te mask'ler birebir aynı, o yüzden sayılar iki graf için de geçerli (13.150 node):
+
+- train ∩ test = 2.314
+- train ∩ valid = 429
+- test ∩ valid = 175
+- hiçbir grupta olmayan = 2.800
+
+Kök nedeni doğrulamak için GraphXAI'nin split kodu bir kez yeniden çalıştırıldı (`make_splits.py`'nin eski sürümü, commit `7f0e70d`, `reproduces_graphxai`): `random.seed(1234)`, ardından sırayla `train` (0.70), `test` (0.25) ve `valid` (0.05) örneklemesi. Sonuç `.pt` içindeki mask'lerle birebir eşleşti:
 
 | Veri seti (`n = 13.150`) | `train_mask` | `test_mask` | `valid_mask` |
 | --- | --- | --- | --- |
@@ -166,10 +172,11 @@ pillow<10
 
 **Karar** İki split stratejisi `splits/` altında ayrı `.npz` dosyalarına kaydedilir (`scripts/make_splits.py`):
 - **`splits/disjoint.npz`:** `seed=42` ile iki aşamalı stratified `train_test_split` (%70 train = 9.205, kalan %30'un 5:25'i valid = 657 / test = 3.288). Gruplar ayrık, tüm 13.150 node tek bir grupta ve sınıf 0 oranı ~%33,32–33,33 ile korunmuş durumda.
-- **`splits/fixed.npz`:** `.pt` içindeki sabit maskeleri (`train`: 9.205, `valid`: 657, `test`: 3.287) korur ve ek olarak `clean_test` (`test & ~train`, 973 node) maskesini içerir.
+- **`splits/fixed.npz`:** `.pt` içindeki sabit maskeleri (`train`: 9.205, `valid`: 657, `test`: 3.287) olduğu gibi içerir.
+- **Temiz test:** fixed split'te test grubunda olup ne train'de ne valid'de olan 917 node. Dosyada kayıtlı değil, `sg_load.py` içindeki `clean_test_mask` hesaplıyor. Valid de çıkarılıyor, çünkü saklanan model validation skoruna göre seçiliyor.
 
 ### Henüz çözülmemiş (ufak) hatalar
 
-**I1** PyTorch 2.6'da torch.load'ın default'unu weights_only=True yaptı. bu da `GraphXAI\graphxai\datasets\load_synthetic.py` classında `torch_load`'un SG graflarını kabul etmemesi demek. torch 2.6 kullanıldığı için bizim repoda sorun yok ancak ileri sürümlerde ` weights_only=False` yapılmalı.
+**I1** PyTorch 2.6'da torch.load'ın default'unu weights_only=True yaptı. bu da `GraphXAI\graphxai\datasets\load_synthetic.py` classında `torch_load`'un SG graflarını kabul etmemesi demek. Container torch 1.10.2 kullandığı için bizim repoda sorun yok, ancak 2.6 veya sonrasına geçilirse `weights_only=False` yapılmalı.
 
 **I2** 

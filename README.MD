@@ -263,19 +263,20 @@ cd /data
 ```
 - Bulunan kırılmalar ve kanıtları: [docs/BREAKS.md](docs/BREAKS.md)
 
-## Step 1.3 eğitimini çalıştırmak
+## Step 1.3 script'lerini çalıştırmak
 
-Step 1.2 komutuna `/configs` ve `/results` bağlamaları eklenir (PowerShell, proje kökünden):
+Step 1.2 komutuna `/configs`, `/results` ve `/splits` bağlamaları eklenir (PowerShell, proje kökünden):
 
 ```powershell
-docker run --rm -it -v ${PWD}/GraphXAI:/app -v ${PWD}/GraphXAI/data:/data -v ${PWD}/scripts:/scripts -v ${PWD}/configs:/configs -v ${PWD}/results:/results -v ${PWD}/docs:/docs -e PYTHONPATH=/app gnnxai:legacy
+docker run --rm -it -v ${PWD}/GraphXAI:/app -v ${PWD}/GraphXAI/data:/data -v ${PWD}/scripts:/scripts -v ${PWD}/configs:/configs -v ${PWD}/results:/results -v ${PWD}/docs:/docs -v ${PWD}/splits:/splits -e PYTHONPATH=/app gnnxai:legacy
 ```
 
 Konteynerin içinde:
 
 ```bash
 cd /scripts
-python train_sg.py --model gin     # makale ayarları: configs/train_sg_paper.json
+python make_splits.py                      # splits/disjoint.npz ve splits/fixed.npz dosyalarını üretir, kontrol eder
+python train_sg.py --model gin --seed 123123     # model ayarları: configs/models.yaml
 ```
 
 Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır. Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.
