@@ -2,7 +2,7 @@
 
 ## Özet
 
-Makale iki model kullanıyor: GIN ve GCN. GIN'in eğitim ayarları makalede açıkça yazıyor. GCN için makale açık bir ayar vermiyor: ikinci bir ayar kümesi var ama hangi modele ait olduğu yazmıyor. Bu yüzden GCN'i GIN ile aynı ayarlarla eğitmeye karar verdik; böylece iki model arasındaki tek fark modelin kendisi oluyor. Her model 10 farklı seed ile eğitilecek ve ortalama alınacak. Makale, eğitim sırasında oluşan modellerden hangisinin kullanıldığını söylemiyor; kod validation F1'i en yüksek olanı kaydediyor. GIN'i makalenin ayarlarıyla bir kez eğittik: yaklaşık 41 saniye sürdü, test accuracy 0,81.
+Makale iki model kullanıyor: GIN ve GCN. GIN'in eğitim ayarları makalede açıkça yazıyor. GCN'in ayarları ise açık değil: makale aynı paragrafta "GNN models" için farklı değerler veriyor ama GCN'in adını anmıyor. Bu yüzden GCN'i GIN ile aynı ayarlarla eğitmeye karar verdik; böylece iki model arasındaki tek fark modelin kendisi oluyor. Her model 10 farklı seed ile eğitilecek ve ortalama alınacak. Makale, eğitimin hangi epoch'undaki ağırlıkların kullanıldığını söylemiyor; kod validation F1'in en yüksek olduğu epoch'u kaydediyor. GIN'i makalenin ayarlarıyla bir kez eğittik: yaklaşık 34 saniye sürdü, test accuracy 0,82.
 
 ## 1.3.1: Yazarların eğitim ayarları
 
@@ -124,12 +124,11 @@ Her dosya kendi adındaki grafta daha iyi. Hangi ayarla eğitildikleri dosyalard
 
 ### Kontrol koşusu
 
-Tek koşu: GIN, SG-Base, fixed split, yukarıdaki GIN ayarları, CPU
+Tek koşu: GIN, SG-Base, fixed split, yukarıdaki GIN ayarları, CPU, tek thread
 
-| | En iyi validation F1 (epoch 555) | Son epoch |
-|---|---|---|
-| Test accuracy | 0,811 | 0,824 |
-| Test F1 | 0,867 | 0,873 |
-| Yalnızca train'de olmayan test node'larında accuracy (973 node) | 0,807 | 0,823 |
+| | En iyi validation F1 (epoch 892) |
+|---|---|
+| Test accuracy | 0,817 |
+| Test F1 | 0,871 |
 
-Eğitim süresi 41 saniye. Ham çıktı: [gin_SG-Base.json](../results/step-1.3/gin_SG-Base.json)
+Eğitim süresi 34 saniye. Ham çıktı: [gin_SG-Base.json](../results/step-1.3/gin_SG-Base.json)
