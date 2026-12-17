@@ -34,7 +34,7 @@
 
 - Veri dosyaları (`.pt`, `.pickle`, `.zip`): nereden indirileceği README'de.
 - `GraphXAI/`: ayrı bir repo, kendi klonun olarak durur.
-- Eğitilmiş model ağırlıkları.
+- Deneme amaçlı eğitimlerin `runs/` altındaki dosyaları. Eğitilmiş modeller repo'da `runs/` altında saklanır, ama `runs/` yalnızca toplu koşu (1.3.5) bittiğinde commit'lenir. 1 MB'ı geçen bir koşu klasörü repo'ya değil, ortak dış depolamaya konur. Ayrıntı: [docs/run-format.md](docs/run-format.md).
 
 `git add .` yerine dosya veya klasör adı yaz, yanlışlıkla bunlardan biri girmesin veya `.gitignore`a ekle. Commit'ten önce `git status`.
 
