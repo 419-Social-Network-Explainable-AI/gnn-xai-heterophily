@@ -279,4 +279,37 @@ python make_splits.py                      # splits/disjoint.npz ve splits/fixed
 python train_sg.py --model gin --seed 123123     # model ayarları: configs/models.yaml
 ```
 
-Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır. Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.
+Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır (1.3.1'in kontrol koşusu). Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.
+
+### Tek bir modeli eğitmek (1.3.3)
+
+`train.py` bir graf, bir model türü, bir split ve bir seed alır, tek bir modeli eğitip `runs/` altına kaydeder. Bunun için docker komutuna `/runs` bağlaması ve commit bilgisi eklenir (PowerShell, proje kökünden):
+
+```powershell
+docker run --rm -it -v ${PWD}/GraphXAI:/app -v ${PWD}/GraphXAI/data:/data -v ${PWD}/scripts:/scripts -v ${PWD}/configs:/configs -v ${PWD}/runs:/runs -v ${PWD}/splits:/splits -e PYTHONPATH=/app -e GIT_COMMIT=$(git rev-parse HEAD) gnnxai:legacy
+```
+
+Konteynerin içinde:
+
+```bash
+cd /scripts
+python train.py --graph SG-Base --model gin --split disjoint --seed 3
+```
+
+| Argüman | Değerler |
+|---|---|
+| `--graph` | `SG-Base`, `SG-Heterophilic` |
+| `--model` | `gin`, `gcn` |
+| `--split` | `disjoint` (ana), `fixed` (karşılaştırma) |
+| `--seed` | tam sayı, 1.3'te 0-9 |
+
+- Model ayarları yalnızca `configs/models.yaml`'dan okunur.
+- Çıktı `runs/SG-Base/gin/disjoint/seed3/` klasörüne yazılır. Format ve yükleme: [docs/run-format.md](docs/run-format.md).
+- Ekrana train, valid, test accuracy'leri yazılır. Fixed split'te bunlara temiz test (`clean_test`) de eklenir.
+- Deneme koşularını commit'leme: `runs/` yalnızca 1.3.5 bitince commit'lenir.
+
+Kayıt formatının testi (veri gerektirmez):
+
+```bash
+python -m unittest test_run_io -v
+```
