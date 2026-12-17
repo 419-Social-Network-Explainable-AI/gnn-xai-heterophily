@@ -1,20 +1,32 @@
-# Değerlerin kaynağı: docs/step-1.3.md
+# Step 1.3'teki eğitimlerin ayarlarının tek kaynağı. scripts/train.py tüm model ayarlarını buradan okur.
+#
+# Kaynak gösterimi:
+#   makale satır N  -> arXiv 2208.09339v2, s. 4, "Implementation details" paragrafı, paragrafın başından N. satır
+#   dosya.py:N      -> GraphXAI reposundaki dosya ve satır
+#                      testing.py                = graphxai/gnn_models/node_classification/testing.py
+#                      train_model_owen.py       = formal/train_model_owen.py
+#                      benchmark_train_model.py  = formal/benchmark_train_model.py
+#   Cn              -> docs/step-1.3.md'deki çakışma notu
+# Makale ile kodun çeliştiği yerler ve bu durumlarda hangi değerin neden seçildiği: docs/step-1.3.md
+
 gin:
-  class: GIN_3layer_basic
-  input_feat: 11
-  hidden: 16
-  classes: 2
-  optimizer: Adam
-  lr: 0.01
-  weight_decay: 0.00001
-  epochs: 1000
+  class: GIN_3layer_basic     # 3 katman: makale satır 1-2; testing.py:138-145. ReLU, dropout yok: testing.py:135-155
+  input_feat: 11              # SG-Base ve SG-Heterophilic'in feature sayısı (docs/step-1.2.md)
+  hidden: 16                  # makale satır 3-4; train_model_owen.py:39
+  classes: 2                  # iki grafta da 2 sınıf (docs/step-1.2.md)
+  optimizer: Adam             # makale satır 7; train_model_owen.py:42
+  lr: 0.01                    # makale satır 7; train_model_owen.py:42
+  weight_decay: 0.00001       # makale satır 7-8; kodda yok (C2)
+  epochs: 1000                # makale satır 8; train_model_owen.py:46 (kodda 1000 veya 1001, C3)
+  selection: best_val_f1      # makalede yazmıyor; train_model_owen.py:49-51 (validation F1'i en yüksek epoch saklanıyor)
 
 gcn:
-  class: GCN_3layer_basic
-  input_feat: 11
-  hidden: 16
-  classes: 2
-  optimizer: Adam
-  lr: 0.01
-  weight_decay: 0.00001
-  epochs: 1000
+  class: GCN_3layer_basic     # 3 katman, ReLU, dropout yok: makalede yazmıyor; testing.py:51-64 (C10)
+  input_feat: 11              # SG-Base ve SG-Heterophilic'in feature sayısı (docs/step-1.2.md)
+  hidden: 16                  # makalede GCN için ayrıca yazmıyor; benchmark_train_model.py:32
+  classes: 2                  # iki grafta da 2 sınıf (docs/step-1.2.md)
+  optimizer: Adam             # GIN ile aynı, bizim kararımız (C1)
+  lr: 0.01                    # GIN ile aynı, bizim kararımız; makale 0.03, kod 0.01 diyor (C1)
+  weight_decay: 0.00001       # GIN ile aynı, bizim kararımız; makale ve kod weight decay kullanmıyor (C1)
+  epochs: 1000                # GIN ile aynı, bizim kararımız; makale 1500, kod 1001 diyor (C1)
+  selection: best_val_f1      # makalede yazmıyor; benchmark_train_model.py:52-54
