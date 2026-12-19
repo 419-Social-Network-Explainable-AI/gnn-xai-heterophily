@@ -8,9 +8,20 @@ Makale iki model kullanıyor: GIN ve GCN. GIN'in eğitim ayarları makalede aç�
 
 ### Eğitim ayarları
 
-Eğitimde kullanılan ayarların tek kaynağı [`configs/models.yaml`](../configs/models.yaml). Her değerin kaynağı dosyada yorum satırı olarak yazılı. Bu bölüm yalnızca kararların gerekçesini anlatır.
+GIN'de makalenin açıkça verdiği değerleri, makalenin vermediklerinde yazarların kodunu kullanıyoruz. GCN'i GIN ile aynı ayarlarla eğitiyoruz (C1).
 
-GIN'de makalenin açıkça verdiği değerleri, makalenin vermediklerinde yazarların kodunu kullanıyoruz. GCN'i GIN ile aynı ayarlarla eğitiyoruz (C1). İki modelde de saklanan model, validation F1'i en yüksek epoch'unki (`selection: best_val_f1`). Seed 0-9, sonuçların ortalaması alınır.
+| Ayar | GIN | GCN |
+|---|---|---|
+| Katman | 3 | 3 (C10) |
+| Hidden boyutu | 16 | 16 |
+| Aktivasyon | ReLU | ReLU |
+| Dropout | yok | yok (C10) |
+| Optimizer | Adam | Adam |
+| Learning rate | 0,01 | 0,01 (C1) |
+| Weight decay | 0,00001 (C2) | 0,00001 (C1) |
+| Epoch | 1000 (C3) | 1000 (C1) |
+| Saklanan model | en iyi validation F1 | en iyi validation F1 |
+| Seed | 0-9, ortalama alınır | 0-9, ortalama alınır |
 
 **Graflar (iki model için de):** SG-Base ve SG-Heterophilic. Makale GCN sonucunu yalnızca SG-Base için veriyor (Table 2, s. 37). GCN'i SG-Heterophilic'te de eğitmek bizim eklememiz: iki graf arasındaki farkın model türüne göre değişip değişmediğini görmek istiyoruz.
 
