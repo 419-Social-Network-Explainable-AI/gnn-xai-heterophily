@@ -8,6 +8,7 @@ gin:
   lr: 0.01
   weight_decay: 0.00001
   epochs: 1000
+  selection: best_val_f1
 
 gcn:
   class: GCN_3layer_basic
@@ -18,3 +19,4 @@ gcn:
   lr: 0.01
   weight_decay: 0.00001
   epochs: 1000
+  selection: best_val_f1

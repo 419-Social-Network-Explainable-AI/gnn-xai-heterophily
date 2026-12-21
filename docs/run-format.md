@@ -21,6 +21,6 @@ model, meta, predictions = load_run(run_dir("SG-Base", "gin", "disjoint", 3))
 
 - Yalnızca ağırlıklar kaydedilir, modelin tamamı değil (B10).
 - `meta.json` en son yazılır, varsa koşu tamamlanmıştır.
-- `runs/` yalnızca toplu koşu (1.3.5) bittiğinde commit'lenir. Bir koşu klasörü 1 MB'ı geçerse dış depolamaya konur.
+- `runs/` yalnızca toplu koşu (1.3.5) bittiğinde commit'lenir. .gitignore'da olduğu için git add -f runs/ ile. Bir koşu klasörü 1 MB'ı geçerse dış depolamaya konur.
 
 Test (veri gerektirmez): `cd /scripts && python -m unittest test_run_io -v`

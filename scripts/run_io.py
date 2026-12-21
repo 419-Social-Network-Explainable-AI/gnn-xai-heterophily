@@ -33,8 +33,10 @@ def save_run(path, model, meta, probs, y, history):
         writer.writeheader()
         writer.writerows(history)
     # meta.json en son yazılır: varsa koşu tamamlanmıştır (1.3.5 buna bakar).
-    with open(os.path.join(path, "meta.json"), "w") as f:
+    tmp = os.path.join(path, "meta.json.tmp")
+    with open(tmp, "w") as f:
         json.dump(meta, f, indent=2)
+    os.replace(tmp, os.path.join(path, "meta.json"))  # yarıda kalırsa meta.json hiç oluşmaz
     return path
 
 

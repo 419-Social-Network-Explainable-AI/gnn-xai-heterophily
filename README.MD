@@ -279,4 +279,16 @@ python make_splits.py                      # splits/disjoint.npz ve splits/fixed
 python train_sg.py --model gin --seed 123123     # model ayarları: configs/models.yaml
 ```
 
-Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır. Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.
+Çıktı `results/step-1.3/gin_SG-Base.json` olarak yazılır (1.3.1'in kontrol koşusu). Ayarların kaynakları ve çelişkiler: `docs/step-1.3.md`.
+
+### Tek bir modeli eğitmek (1.3.3)
+
+Docker komutuna `-v ${PWD}/runs:/runs` eklenir. Konteynerin içinde:
+
+```bash
+cd /scripts
+python train.py --graph SG-Base --model gin --split disjoint --seed 3   # graf: SG-Base / SG-Heterophilic, model: gin / gcn, split: disjoint / fixed
+python -m unittest test_run_io -v                                        # kayıt formatının testi, veri gerektirmez
+```
+
+Çıktı `runs/SG-Base/gin/disjoint/seed3/` klasörüne yazılır ([docs/run-format.md](docs/run-format.md)). Deneme koşularını commit'leme, `runs/` yalnızca 1.3.5 bitince commit'lenir.
