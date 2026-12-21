@@ -1,3 +1,4 @@
 GraphXAI/
 __pycache__/
 results/**/*.pth
+runs/
