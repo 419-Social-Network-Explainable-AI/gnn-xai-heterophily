@@ -1,0 +1,24 @@
+{
+  "graph": "SG-Heterophilic",
+  "model": "gcn",
+  "split": "disjoint",
+  "seed": 0,
+  "config": {
+    "class": "GCN_3layer_basic",
+    "input_feat": 11,
+    "hidden": 16,
+    "classes": 2,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "epochs": 1000,
+    "selection": "best_val_f1"
+  },
+  "selected_epoch": 779,
+  "accuracy": {
+    "train": 0.8228136897087097,
+    "valid": 0.8021308779716492,
+    "test": 0.7837591171264648
+  },
+  "train_seconds": 53.93508961799989
+}

@@ -1,0 +1,25 @@
+{
+  "graph": "SG-Heterophilic",
+  "model": "gin",
+  "split": "fixed",
+  "seed": 0,
+  "config": {
+    "class": "GIN_3layer_basic",
+    "input_feat": 11,
+    "hidden": 16,
+    "classes": 2,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "epochs": 1000,
+    "selection": "best_val_f1"
+  },
+  "selected_epoch": 982,
+  "accuracy": {
+    "train": 0.8166214227676392,
+    "valid": 0.8097412586212158,
+    "test": 0.8135077357292175,
+    "clean_test": 0.8080697655677795
+  },
+  "train_seconds": 33.396624627000165
+}

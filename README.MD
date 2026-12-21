@@ -292,3 +292,16 @@ python -m unittest test_run_io -v                                        # kayı
 ```
 
 Çıktı `runs/SG-Base/gin/disjoint/seed3/` klasörüne yazılır ([docs/run-format.md](docs/run-format.md)). Deneme koşularını commit'leme, `runs/` yalnızca 1.3.5 bitince commit'lenir.
+
+### Bütün modelleri eğitmek (1.3.5)
+
+Docker komutu 1.3.3'teki gibi. Konteynerin içinde:
+
+```bash
+cd /scripts
+python run_all.py              # 80 eğitim, yaklaşık 1,5 saat. Yarıda kalırsa tekrar çalıştır, bitenleri atlar
+python check_init_weights.py   # aynı seed iki grafta aynı başlangıcı veriyor mu
+python check_repro.py          # rastgele 4 eğitimi tekrarlayıp runs/'la karşılaştırır
+```
+
+Sonuçlar ve kontroller: `docs/step-1.3.md`.

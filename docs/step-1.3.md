@@ -132,3 +132,39 @@ Tek koşu: GIN, SG-Base, fixed split, yukarıdaki GIN ayarları, CPU, tek thread
 | Test F1 | 0,871 |
 
 Eğitim süresi 34 saniye. Ham çıktı: [gin_SG-Base.json](../results/step-1.3/gin_SG-Base.json)
+
+## 1.3.5: Tüm modellerin eğitimi
+
+80 model eğitildi: 2 graf × 2 model × 2 split × 10 seed. `scripts/run_all.py` her biri için 1.3.3'teki `train.py`'yi çalıştırdı. Çıktılar `runs/` altında ([run-format.md](run-format.md)).
+
+Eğitim container'da (`gnnxai:legacy`), CPU'da, tek thread ile yapıldı. Toplam 94 dakika sürdü: bir eğitim ortalama 46 saniye, üstüne her seferinde grafın yüklenmesi yaklaşık 25 saniye.
+
+### Kontroller
+
+| Kontrol | Sonuç |
+|---|---|
+| 80 eğitimin hepsi bitti | 80/80 |
+| Test accuracy çoğunluk tabanından (0,667-0,673) yüksek | 80/80, en düşük 0,755 |
+| `check_repro.py`: her model ve split'ten rastgele bir eğitim baştan yapılıp kayıtla karşılaştırıldı | 4/4 birebir aynı |
+| `check_init_weights.py`: veri yüklenirken rastgele sayı harcanıyor mu? Harcanmıyorsa aynı seed iki grafta aynı başlangıcı verir, 1.3.6'daki eşleştirme buna dayanıyor | 4/4 harcanmıyor |
+| Koşu klasörü 1 MB'ın altında | en büyüğü 145 KB |
+
+Bu 80 eğitimi 1.3.3 ve 1.3.4 sadeleştirilmeden önceki kodla da bir kez yapmıştık. İki seferin tahminleri ve accuracy'leri 80/80 birebir aynı çıktı.
+
+### İlk bakış: test accuracy
+
+10 seed'in ortalaması, parantez içinde en düşük ve en yüksek. İstatistiksel karşılaştırma 1.3.6'da.
+
+| | GIN disjoint | GIN fixed | GCN disjoint | GCN fixed |
+|---|---|---|---|---|
+| SG-Base | 0,800 (0,755-0,819) | 0,820 (0,798-0,832) | 0,791 (0,783-0,797) | 0,819 (0,813-0,830) |
+| SG-Heterophilic | 0,800 (0,785-0,811) | 0,826 (0,814-0,834) | 0,795 (0,784-0,801) | 0,817 (0,809-0,828) |
+
+Fixed split'te temiz test grubunda (eğitimde görülmeyen test node'ları) accuracy:
+
+| | GIN test | GIN temiz test | GCN test | GCN temiz test |
+|---|---|---|---|---|
+| SG-Base | 0,820 | 0,818 | 0,819 | 0,801 |
+| SG-Heterophilic | 0,826 | 0,816 | 0,817 | 0,797 |
+
+1.3.6'da doğrulanacak ilk gözlemler: iki graf arasında belirgin bir fark görünmüyor. Fixed split disjoint'ten yaklaşık 2 puan yüksek, ama temiz test grubunda bu fark özellikle GCN'de küçülüyor.
