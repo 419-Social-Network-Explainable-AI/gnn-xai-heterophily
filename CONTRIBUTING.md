@@ -34,7 +34,7 @@
 
 - Veri dosyaları (`.pt`, `.pickle`, `.zip`): nereden indirileceği README'de.
 - `GraphXAI/`: ayrı bir repo, kendi klonun olarak durur.
-- Eğitilmiş model ağırlıkları.
+- Deneme eğitimlerinin `runs/` altındaki dosyaları. `runs/` yalnızca 1.3.5 bitince commit'lenir ([docs/run-format.md](docs/run-format.md)).
 
 `git add .` yerine dosya veya klasör adı yaz, yanlışlıkla bunlardan biri girmesin veya `.gitignore`a ekle. Commit'ten önce `git status`.
 
