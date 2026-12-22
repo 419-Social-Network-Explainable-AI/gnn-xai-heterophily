@@ -151,20 +151,51 @@ Eğitim container'da (`gnnxai:legacy`), CPU'da, tek thread ile yapıldı. Toplam
 
 Bu 80 eğitimi 1.3.3 ve 1.3.4 sadeleştirilmeden önceki kodla da bir kez yapmıştık. İki seferin tahminleri ve accuracy'leri 80/80 birebir aynı çıktı.
 
-### İlk bakış: test accuracy
+Accuracy sonuçları ve istatistikleri: 1.3.6.
 
-10 seed'in ortalaması, parantez içinde en düşük ve en yüksek. İstatistiksel karşılaştırma 1.3.6'da.
+## 1.3.6: Accuracy tabloları
 
-| | GIN disjoint | GIN fixed | GCN disjoint | GCN fixed |
+`scripts/accuracy_table.py` 80 koşuyu okuyup dört şey hesaplıyor: her kombinasyonun ortalama accuracy'si ve %95 güven aralığı (t dağılımı, 10 seed), iki graf arasındaki seed seed eşleştirilmiş fark (güven aralığı ve Wilcoxon signed-rank p-değeri), fixed split'te tüm test ile temiz test arasındaki fark, ve çoğunluk tabanı. Ham sonuçlar: [results/accuracy.csv](../results/accuracy.csv).
+
+Eşleştirme geçerli, çünkü aynı seed iki grafta aynı başlangıç ağırlıklarını veriyor (`check_init_weights.py`, 1.3.5).
+
+Accuracy: ortalama [%95 güven aralığı], 10 seed. Çoğunluk tabanı: test grubunda en sık sınıfın oranı.
+
+| Graf | Model | Split | Train | Valid | Test | Temiz test | Çoğunluk tabanı |
+|---|---|---|---|---|---|---|---|
+| SG-Base | GIN | disjoint | 0.821 [0.805, 0.836] | 0.800 [0.790, 0.809] | 0.800 [0.787, 0.814] | - | 0.667 |
+| SG-Base | GIN | fixed | 0.824 [0.816, 0.832] | 0.815 [0.810, 0.820] | 0.820 [0.812, 0.828] | 0.818 [0.809, 0.827] | 0.673 |
+| SG-Base | GCN | disjoint | 0.814 [0.808, 0.820] | 0.796 [0.790, 0.802] | 0.791 [0.787, 0.794] | - | 0.667 |
+| SG-Base | GCN | fixed | 0.824 [0.820, 0.828] | 0.821 [0.815, 0.827] | 0.819 [0.816, 0.823] | 0.801 [0.793, 0.808] | 0.673 |
+| SG-Heterophilic | GIN | disjoint | 0.828 [0.823, 0.833] | 0.800 [0.793, 0.807] | 0.800 [0.795, 0.806] | - | 0.667 |
+| SG-Heterophilic | GIN | fixed | 0.830 [0.826, 0.835] | 0.825 [0.816, 0.833] | 0.826 [0.821, 0.831] | 0.816 [0.809, 0.823] | 0.673 |
+| SG-Heterophilic | GCN | disjoint | 0.824 [0.821, 0.827] | 0.801 [0.796, 0.805] | 0.795 [0.791, 0.799] | - | 0.667 |
+| SG-Heterophilic | GCN | fixed | 0.824 [0.819, 0.829] | 0.819 [0.814, 0.824] | 0.817 [0.813, 0.821] | 0.797 [0.789, 0.804] | 0.673 |
+
+İki graf arasındaki test accuracy farkı (SG-Heterophilic eksi SG-Base), seed seed eşleştirilmiş:
+
+| Model | Split | Fark [%95 GA] | Wilcoxon p | Farkı 0 olan seed |
 |---|---|---|---|---|
-| SG-Base | 0,800 (0,755-0,819) | 0,820 (0,798-0,832) | 0,791 (0,783-0,797) | 0,819 (0,813-0,830) |
-| SG-Heterophilic | 0,800 (0,785-0,811) | 0,826 (0,814-0,834) | 0,795 (0,784-0,801) | 0,817 (0,809-0,828) |
+| GIN | disjoint | -0.0002 [-0.0160, 0.0156] | 0.570 | 1/10 |
+| GIN | fixed | 0.0059 [-0.0043, 0.0161] | 0.375 | 0/10 |
+| GCN | disjoint | 0.0041 [-0.0013, 0.0096] | 0.131 | 0/10 |
+| GCN | fixed | -0.0026 [-0.0090, 0.0039] | 0.432 | 0/10 |
 
-Fixed split'te temiz test grubunda (eğitimde görülmeyen test node'ları) accuracy:
+Fixed split'te çakışmanın etkisi (tüm test eksi temiz test, aynı model):
 
-| | GIN test | GIN temiz test | GCN test | GCN temiz test |
-|---|---|---|---|---|
-| SG-Base | 0,820 | 0,818 | 0,819 | 0,801 |
-| SG-Heterophilic | 0,826 | 0,816 | 0,817 | 0,797 |
+| Graf | Model | Fark [%95 GA] |
+|---|---|---|
+| SG-Base | GIN | 0.0021 [-0.0017, 0.0060] |
+| SG-Base | GCN | 0.0187 [0.0118, 0.0257] |
+| SG-Heterophilic | GIN | 0.0100 [0.0038, 0.0161] |
+| SG-Heterophilic | GCN | 0.0202 [0.0142, 0.0262] |
 
-1.3.6'da doğrulanacak ilk gözlemler: iki graf arasında belirgin bir fark görünmüyor. Fixed split disjoint'ten yaklaşık 2 puan yüksek, ama temiz test grubunda bu fark özellikle GCN'de küçülüyor.
+### Bulgular
+
+- **İki graf arasında fark yok (E4).** Dört model ve split kombinasyonunun hepsinde farkın güven aralığı 0'ı içeriyor ve Wilcoxon p-değerleri 0,13'ün üstünde. Farklar en fazla 0,6 puan. Model SG-Heterophilic'te SG-Base'ten ne daha kötü ne daha iyi.
+- **Seed'in etkisi küçük (E5).** Test accuracy'sinin güven aralıkları ±0,4 ile ±1,4 puan arasında. En geniş aralık SG-Base GIN disjoint'te (0,787-0,814), çünkü bir seed 0,755'te kalıyor.
+- **Model ezberlemiyor.** Train accuracy'si test'ten en fazla 3 puan yüksek.
+- **Bütün modeller çoğunluk tabanının yaklaşık 12-15 puan üstünde.** Taban disjoint'te 0,667, fixed'da 0,673.
+- **Çakışma accuracy'yi biraz şişiriyor (B11).** Fixed split'te tüm test, temiz testten 0,2 ile 2 puan yüksek. GCN'de iki grafta da yaklaşık 2 puan ve güven aralığı 0'ı içermiyor. GIN'de SG-Heterophilic'te 1 puan, SG-Base'te anlamlı değil. Fixed split'in disjoint'ten yüksek görünmesinin bir kısmı buradan geliyor.
+
+Kontrol: güven aralığı hesabı elle hesaplanmış bir örnekle karşılaştırıldı (`python -m unittest test_accuracy_table -v`).
