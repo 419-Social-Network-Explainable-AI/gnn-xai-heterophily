@@ -149,6 +149,8 @@ Eğitim container'da (`gnnxai:legacy`), CPU'da, tek thread ile yapıldı. Toplam
 | `check_init_weights.py`: veri yüklenirken rastgele sayı harcanıyor mu? Harcanmıyorsa aynı seed iki grafta aynı başlangıcı verir, 1.3.6'daki eşleştirme buna dayanıyor | 4/4 harcanmıyor |
 | Koşu klasörü 1 MB'ın altında | en büyüğü 145 KB |
 
+`check_repro.py`'nin tekrarladığı 4 eğitim: SG-Base/gin/disjoint/seed7, SG-Heterophilic/gin/fixed/seed8, SG-Base/gcn/disjoint/seed2, SG-Base/gcn/fixed/seed1.
+
 Bu 80 eğitimi 1.3.3 ve 1.3.4 sadeleştirilmeden önceki kodla da bir kez yapmıştık. İki seferin tahminleri ve accuracy'leri 80/80 birebir aynı çıktı.
 
 Accuracy sonuçları ve istatistikleri: 1.3.6.
