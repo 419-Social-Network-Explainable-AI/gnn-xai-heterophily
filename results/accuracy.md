@@ -15,7 +15,7 @@ Accuracy: ortalama [%95 güven aralığı], 10 seed. Çoğunluk tabanı: test gr
 
 | Model | Split | Fark [%95 GA] | Wilcoxon p | Farkı 0 olan seed |
 |---|---|---|---|---|
-| GIN | disjoint | -0.0002 [-0.0160, 0.0156] | 0.570 | 1/10 |
+| GIN | disjoint | -0.0002 [-0.0160, 0.0156] | 0.515 | 1/10 |
 | GIN | fixed | 0.0059 [-0.0043, 0.0161] | 0.375 | 0/10 |
 | GCN | disjoint | 0.0041 [-0.0013, 0.0096] | 0.131 | 0/10 |
 | GCN | fixed | -0.0026 [-0.0090, 0.0039] | 0.432 | 0/10 |
