@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--seed", required=True, type=int)
     args = parser.parse_args()
 
+    # Sıra değişmesin (seed, veri, model): aynı seed iki grafta aynı başlangıç ağırlıklarını versin (check_init_weights.py)
     set_seeds(args.seed)
     data, masks = load_data(args.graph, args.split)
     with open("/configs/models.yaml") as f:

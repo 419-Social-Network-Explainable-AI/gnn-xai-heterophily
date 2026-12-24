@@ -1,0 +1,24 @@
+{
+  "graph": "SG-Base",
+  "model": "gin",
+  "split": "disjoint",
+  "seed": 2,
+  "config": {
+    "class": "GIN_3layer_basic",
+    "input_feat": 11,
+    "hidden": 16,
+    "classes": 2,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "epochs": 1000,
+    "selection": "best_val_f1"
+  },
+  "selected_epoch": 905,
+  "accuracy": {
+    "train": 0.8345464468002319,
+    "valid": 0.8036529421806335,
+    "test": 0.8117396831512451
+  },
+  "train_seconds": 36.710091707000004
+}

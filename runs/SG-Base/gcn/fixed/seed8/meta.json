@@ -1,0 +1,25 @@
+{
+  "graph": "SG-Base",
+  "model": "gcn",
+  "split": "fixed",
+  "seed": 8,
+  "config": {
+    "class": "GCN_3layer_basic",
+    "input_feat": 11,
+    "hidden": 16,
+    "classes": 2,
+    "optimizer": "Adam",
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "epochs": 1000,
+    "selection": "best_val_f1"
+  },
+  "selected_epoch": 803,
+  "accuracy": {
+    "train": 0.8304182291030884,
+    "valid": 0.8249619603157043,
+    "test": 0.8192880749702454,
+    "clean_test": 0.7808069586753845
+  },
+  "train_seconds": 55.20378176700024
+}
