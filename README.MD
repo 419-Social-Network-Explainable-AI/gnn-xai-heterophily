@@ -305,3 +305,15 @@ python check_repro.py          # rastgele 4 eğitimi tekrarlayıp runs/'la karş
 ```
 
 Sonuçlar ve kontroller: `docs/step-1.3.md`.
+
+### Accuracy tabloları (1.3.6)
+
+Docker komutuna `-v ${PWD}/results:/results` eklenir. Konteynerin içinde:
+
+```bash
+cd /scripts
+python accuracy_table.py              # results/accuracy.csv ve results/accuracy.md
+python -m unittest test_accuracy_table -v
+```
+
+Tablolar ve yorumu: `docs/step-1.3.md`, 1.3.6 bölümü.
